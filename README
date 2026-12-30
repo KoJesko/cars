@@ -1,53 +1,94 @@
-# Phantom traffic jam simulator
+# Just One More Lane
 
-A terminal simulation of traffic jams that form for no reason. Thirty cars drive around a one-lane ring road, and each one occasionally slows down at random. That's enough to cause jams, which then crawl backwards while the cars drive forwards.
+A 21-lane highway simulator. Vibe coded, like most highways.
 
-It uses the Nagel-Schreckenberg traffic model from 1992.
+![630 cars, 21 lanes, everyone in the right six](shot.png)
 
-## Running it
+## Why 21 lanes
 
-You need Python 3 and nothing else.
+20 had traffic.
 
-```
-python cars.py
-```
+## Installation
 
-Press Ctrl+C to stop.
-
-## Reading the output
-
-Each line is the whole road at one moment, with newer lines at the bottom. A `.` is an empty cell. A digit is a car, and the number is its speed from 0 (stopped) to 5.
+Demolish a neighborhood, then:
 
 ```
-.1.....2..2......3.....30000......3.....4...........5.....5.....4.....5.1000.1..1..0.1..2.1.1.1..100
-1..2.....2...3......3..0000.1.........4......5...........5....4.....4..1000.1.1...20...2.1.10..1.00.
-.1....3.....3....4....2000.1..2............5......5..........4.....5.1.000.10...2.00....10.0.1..10.1
-1..2.....3.....3....3.000.1..2..2...............5......5..........50.0.00.10.1...10.1...00..1..20.1.
-..2...3.....3......4.100.1..2..2...3.................5......5.....0.1.10.100...2.0.1..2.0.1...20.1.1
+python highway.py
 ```
 
-Cars move left to right, and the road wraps, so a car leaving the right edge comes back on the left. Look at the block of zeros about a quarter of the way across: it moves left as you read down. Cars at the front pull away while new ones stop at the back.
+No dependencies. No transit either. You need Python 3 and a terminal at least 140 columns wide. If yours is too narrow, widen it. That always works.
 
-## How it works
+Ctrl+C clears traffic instantly and is the only thing that ever has.
 
-The road has 100 cells, and each cell holds at most one car. On every tick, each car does this:
+## What you're looking at
 
-1. Speeds up by 1, to a maximum of 5.
-2. Slows down if needed so it can't reach the car ahead.
-3. Has a 30% chance of slowing by 1 more, but never below 0.
-4. Moves forward by its speed.
+Each digit is a car, and the number is its speed.
 
-All the speeds are worked out before any car moves, so every car reacts to the same version of the road.
+| Color | Meaning |
+|---|---|
+| Green | Moving |
+| Yellow | Moving, but complaining |
+| Red | Lives here now |
 
-## Changing things
+`X` is an exit. `^` is an on-ramp. There are six of each, and everyone needs the one they're about to miss.
 
-The settings are written directly into `cars.py`:
+## Driver behavior
 
-- **Playback speed:** the road updates once per second. Change `tik % 10` to `tik % 1` for ten updates per second.
-- **Random seed:** `random.seed(42)` gives the same run every time. Delete that line for a different run each time.
-- **Slowdown chance:** `slowdown <= 3` means 3 in 10. Lower it for smoother traffic.
-- **Number of cars:** 30 is hardcoded in several places, including the two loops that stop at 29, so change them all together.
+- Speeds up until something is in the way.
+- Brakes for no reason 30% of the time.
+- Has a favorite lane and will cross traffic to get back to it.
+- Remembers its exit exactly too late.
+- Does another full lap after missing it, rather than admit anything.
 
-## Reference
+There are no crashes. This is the least realistic part.
 
-K. Nagel and M. Schreckenberg, "A cellular automaton model for freeway traffic," *Journal de Physique I*, 2 (1992), 2221-2229.
+## Traffic study
+
+We averaged four runs of 600 ticks each, starting with 30 cars per lane.
+
+| Lanes | Average speed | Missed exits |
+|---|---|---|
+| 1 | 1.65 | 0 |
+| 3 | 1.79 | 49 |
+| 21 | 1.54 | 521 |
+| 22 | 1.55 | 532 |
+| 26 | 1.47 | 601 |
+
+The 22nd lane made traffic 0.01 faster. We recommend a 23rd.
+
+The one-lane road beat the 21-lane road, and nobody on it missed an exit. This finding has been sent back for further study.
+
+## Configuration
+
+The settings are at the top of `highway.py`.
+
+| Setting | What it does |
+|---|---|
+| `LANES` | Raise this whenever you feel sad |
+| `CARS_PER_LANE` | Induced demand |
+| `SLOWDOWN` | How many drivers are looking at their phones |
+| `MERGE_EARLY` | Set to 0 for New Jersey |
+| `MAX_LAPS` | Set to 0 and everyone goes home at once. Nobody gets home. |
+
+## Known issues
+
+- By tick 600, lanes 2 and 3 are empty and lane 21 has 74 cars in it. Working as designed by the state.
+- The first version gridlocked completely, with four lanes packed solid at speed 0. We called it a soft launch.
+- Has never heard of a train.
+
+## Roadmap
+
+- [x] 21 lanes
+- [ ] 22 lanes
+- [ ] Ask why
+- [ ] 23 lanes
+
+## Contributing
+
+Pull requests that add lanes will be merged. Pull requests that merge will be cut off.
+
+## Credits
+
+The driving rules come from the Nagel-Schreckenberg traffic model (1992). They only needed one lane to make their point.
+
+The code was written by an AI that has never been in a car.
