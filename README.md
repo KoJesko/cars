@@ -1,12 +1,25 @@
 # Just One More Lane
 
-A 21-lane highway simulator. Vibe coded, like most highways.
+A 42-lane highway simulator, 21 in each direction. Vibe coded, like most highways.
 
-![630 cars, 21 lanes, everyone in the right six](shot.png)
+![1,260 cars on 42 lanes, nearly all of them on the frontage road](shot.png)
 
-## Why 21 lanes
+## Why 42 lanes
 
-20 had traffic.
+21 had traffic.
+
+## The lanes
+
+This is one side, from the outside in. The other side is the same thing, but late for something else.
+
+| Lanes | Type | Who it's for |
+|---|---|---|
+| 10 | Frontage | Everyone, forever |
+| 7 | Highway | People who found the slip ramp |
+| 2 | HOV | Carpools, and toll payers on their way to the HOT lanes |
+| 2 | HOT | Anyone willing to pay up to $40 to avoid the above |
+
+A barrier (`===`) separates the highway from the frontage road. You can only cross it at the gaps.
 
 ## Installation
 
@@ -16,7 +29,7 @@ Demolish a neighborhood, then:
 python cars.py
 ```
 
-No dependencies. No transit either. You need Python 3 and a terminal at least 140 columns wide. If yours is too narrow, widen it. That always works.
+No dependencies. No transit either. You need Python 3 and a terminal at least 142 columns wide and 50 rows tall. If yours is too small, widen it. That always works.
 
 Ctrl+C clears traffic instantly and is the only thing that ever has.
 
@@ -30,13 +43,14 @@ Each digit is a car, and the number is its speed.
 | Yellow | Moving, but complaining |
 | Red | Lives here now |
 
-`X` is an exit. `^` is an on-ramp. There are six of each, and everyone needs the one they're about to miss.
+`X` is an exit. `^` is an on-ramp. There are six of each per direction, and everyone needs the one they're about to miss.
 
 ## Driver behavior
 
 - Speeds up until something is in the way.
 - Brakes for no reason 30% of the time.
 - Has a favorite lane and will cross traffic to get back to it.
+- Pays the toll, reaches the HOT lane, and starts looking for its exit.
 - Remembers its exit exactly too late.
 - Does another full lap after missing it, rather than admit anything.
 
@@ -44,19 +58,20 @@ There are no crashes. This is the least realistic part.
 
 ## Traffic study
 
-We averaged four runs of 600 ticks each, starting with 30 cars per lane.
+We averaged four runs of 600 ticks each, in both directions, starting with 30 cars per lane. Top speed is 5.
 
-| Lanes | Average speed | Missed exits |
-|---|---|---|
-| 1 | 1.65 | 0 |
-| 3 | 1.79 | 49 |
-| 21 | 1.54 | 521 |
-| 22 | 1.55 | 532 |
-| 26 | 1.47 | 601 |
+| Lane type | Average speed |
+|---|---|
+| HOV | 3.66 |
+| HOT | 3.03 |
+| Highway | 1.99 |
+| Frontage | 1.16 |
 
-The 22nd lane made traffic 0.01 faster. We recommend a 23rd.
+The HOT lanes are slower than the HOV lanes. You are paying for the view.
 
-The one-lane road beat the 21-lane road, and nobody on it missed an exit. This finding has been sent back for further study.
+Each direction collected an average of $269 in tolls per run. At that rate the road pays for itself shortly after the sun burns out.
+
+We also tried an eighth highway lane. The average speed for the whole road went from 1.53 to 1.50. We recommend a ninth.
 
 ## Configuration
 
@@ -64,7 +79,9 @@ The settings are at the top of `cars.py`.
 
 | Setting | What it does |
 |---|---|
-| `LANES` | Raise this whenever you feel sad |
+| `HIGHWAY_LANES` | Raise this whenever you feel sad |
+| `FRONTAGE_LANES` | Set to 10 for Texas |
+| `MAX_TOLL` | Set to whatever the bridge costs now |
 | `CARS_PER_LANE` | Induced demand |
 | `SLOWDOWN` | How many drivers are looking at their phones |
 | `MERGE_EARLY` | Set to 0 for New Jersey |
@@ -72,16 +89,17 @@ The settings are at the top of `cars.py`.
 
 ## Known issues
 
-- By tick 600, lanes 2 and 3 are empty and lane 21 has 74 cars in it. Working as designed by the state.
+- The four HOV and HOT lanes on each side are nearly empty. This is a policy.
+- The frontage road has more lanes than the highway and is slower. This is also a policy.
 - The first version gridlocked completely, with four lanes packed solid at speed 0. We called it a soft launch.
 - Has never heard of a train.
 
 ## Roadmap
 
 - [x] 21 lanes
-- [ ] 22 lanes
+- [x] 42 lanes
 - [ ] Ask why
-- [ ] 23 lanes
+- [ ] 43 lanes
 
 ## Contributing
 
