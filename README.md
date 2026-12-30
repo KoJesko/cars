@@ -13,7 +13,7 @@ A 21-lane highway simulator. Vibe coded, like most highways.
 Demolish a neighborhood, then:
 
 ```
-python highway.py
+python cars.py
 ```
 
 No dependencies. No transit either. You need Python 3 and a terminal at least 140 columns wide. If yours is too narrow, widen it. That always works.
@@ -60,7 +60,7 @@ The one-lane road beat the 21-lane road, and nobody on it missed an exit. This f
 
 ## Configuration
 
-The settings are at the top of `highway.py`.
+The settings are at the top of `cars.py`.
 
 | Setting | What it does |
 |---|---|
